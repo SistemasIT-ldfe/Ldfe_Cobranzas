@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: ludafa-cobranzas-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: CONTIFICO_BASE_URL
+        value: https://api.contifico.com
+      - key: CONTIFICO_API_KEY
+        sync: false
+      - key: CONTIFICO_INVOICES_PATH
+        value: /sistema/api/v2/documento/
+      - key: CORS_ORIGINS
+        sync: false
+      - key: CRON_SECRET
+        sync: false
+      - key: ENABLE_INTERNAL_SCHEDULER
+        value: "false"

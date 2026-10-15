@@ -34,3 +34,18 @@ Faltan por conectar: Supabase Auth para roles, Supabase Storage privado para com
 - Un cierre de caja inferior al total reportado debe incluir una observación.
 - Una factura anulada con pagos aprobados deja los pagos en `REASIGNACION_REQUERIDA` y genera una alerta.
 - Las acciones relevantes se registran en `audit_logs`.
+## Despliegue gratuito
+
+### 1. Frontend: Vercel
+
+Crear un proyecto desde este repositorio usando el directorio raíz `frontend`. Vercel detectará Vite. Configurar `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` y `VITE_API_URL` (la URL pública de Render). No configurar la cadena PostgreSQL, la clave de Contifico ni `CRON_SECRET` en Vercel.
+
+### 2. Backend: Render
+
+Crear un Blueprint desde el repositorio: Render leerá `render.yaml`. Configurar los valores secretos que Render solicita: `DATABASE_URL`, `CONTIFICO_API_KEY`, `CORS_ORIGINS` (la URL de Vercel) y `CRON_SECRET` (un valor aleatorio de al menos 16 caracteres). Render queda con `ENABLE_INTERNAL_SCHEDULER=false` porque GitHub Actions dispara la tarea.
+
+### 3. Sincronización: GitHub Actions
+
+Agregar en el repositorio los secretos `BACKEND_SYNC_URL` (por ejemplo, `https://tu-api.onrender.com`) y `CRON_SECRET` (el mismo valor configurado en Render). El flujo `.github/workflows/sync-contifico.yml` invoca la sincronización a las 08:00, 11:00, 13:00, 15:00 y 17:00 de Ecuador (UTC-5).
+
+GitHub Actions y Render gratuitos pueden tener retrasos de inicio; el flujo reintenta la llamada y espera hasta cinco minutos para cubrir el inicio en frío de Render.

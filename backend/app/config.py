@@ -8,6 +8,8 @@ class Settings(BaseSettings):
     contifico_base_url: str = "https://api.contifico.com"
     contifico_api_key: str = ""
     contifico_invoices_path: str = ""
+    cron_secret: str = ""
+    enable_internal_scheduler: bool = True
 
 @lru_cache
 def settings() -> Settings:
